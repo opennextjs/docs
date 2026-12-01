@@ -472,8 +472,8 @@ You can customize the behaviors of the queue with environment variables:
 
 - The max number of revalidations that can be processed by an instance of durable object at the same time (`NEXT_CACHE_DO_QUEUE_MAX_REVALIDATION`)
 - The max time in milliseconds that a revalidation can take before being considered as failed (`NEXT_CACHE_DO_QUEUE_REVALIDATION_TIMEOUT_MS`)
-- The amount of time after which a revalidation will be attempted again if it failed. If it fails again it will exponentially back off until it reaches the max retry interval (`NEXT_CACHE_DO_QUEUE_RETRY_INTERVAL_MS`)
-- The maximum number of attempts that can be made to revalidate a path (`NEXT_CACHE_DO_QUEUE_MAX_RETRIES`)
+- `NEXT_CACHE_DO_QUEUE_RETRY_INTERVAL_MS` sets the base delay in milliseconds (default 2,000). The queue schedules the first retry after 2 seconds and the second after four times the base delay. Each later delay doubles.
+- `NEXT_CACHE_DO_QUEUE_MAX_RETRIES` limits retries after the initial revalidation fails (default 6). A value of 0 still schedules one retry.
 - Disable SQLite for this durable object. It should only be used if your incremental cache is not eventually consistent (`NEXT_CACHE_DO_QUEUE_DISABLE_SQLITE`)
 
 <Callout>
