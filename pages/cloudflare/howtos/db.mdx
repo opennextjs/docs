@@ -122,7 +122,9 @@ Run `npx prisma generate` before building your app, then import `PrismaClient` f
 
 If you leave out `runtime`, the app still builds but every query fails in the Worker with `CompileError: WebAssembly.Module(): Wasm code generation disallowed by embedder`.
 
-The generated client imports a WebAssembly module. This works with Turbopack, which is the default bundler since Next.js 16. On Next.js 15, `next build` uses webpack unless you opt into Turbopack. A webpack build (`next build --webpack`) fails on `query_compiler_fast_bg.wasm?module` with a `Module parse failed` error. If you build with webpack, use the `prisma-client-js` generator described below.
+The generated client imports a WebAssembly module. This works with Turbopack, which is the default bundler since Next.js 16. On Next.js 15, `next build` uses webpack, so use `next build --turbopack`. A webpack build (`next build --webpack` on Next.js 16) fails on `query_compiler_fast_bg.wasm?module` with a `Module parse failed` error. If you build with webpack, use the `prisma-client-js` generator described below.
+
+With Next.js 16.5 and Turbopack, you need `@opennextjs/cloudflare` 1.20.20 or later. Older versions fail at runtime with `TypeError: WebAssembly.compileStreaming is not a function`.
 
 #### `prisma-client-js` generator
 
