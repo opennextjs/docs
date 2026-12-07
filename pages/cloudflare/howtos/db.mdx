@@ -108,20 +108,43 @@ You can then use the `getDb` function to get a new client for each request. This
 
 ### `schema.prisma`
 
-When using prisma in OpenNext, you do not want to provide an output directory for the generated client.
+Prisma ORM 7 generates the client with the `prisma-client` generator. This generator requires an `output` directory, and you need to set `runtime` to `cloudflare` (or its alias `workerd`) so that the generated client can run in Cloudflare Workers.
 
-```prisma filename="schema.prisma"
+```prisma filename="prisma/schema.prisma"
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["driverAdapters"]
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+  runtime  = "cloudflare"
+}
+```
+
+Run `npx prisma generate` before building your app, then import `PrismaClient` from the `client` entrypoint in the output directory as shown in the examples below. The import path is relative to the file that imports it, so adjust it to your project layout (or use the `@/` path alias).
+
+If you leave out `runtime`, the app still builds but every query fails in the Worker with `CompileError: WebAssembly.Module(): Wasm code generation disallowed by embedder`.
+
+The generated client imports a WebAssembly module. This works with Turbopack, which is the default bundler since Next.js 16. On Next.js 15, `next build` uses webpack, so use `next build --turbopack`. A webpack build (`next build --webpack` on Next.js 16) fails on `query_compiler_fast_bg.wasm?module` with a `Module parse failed` error. If you build with webpack, use the `prisma-client-js` generator described below.
+
+With Next.js 16.5 and Turbopack, you need `@opennextjs/cloudflare` 1.20.20 or later. Older versions fail at runtime with `TypeError: WebAssembly.compileStreaming is not a function`.
+
+#### `prisma-client-js` generator
+
+`prisma-client-js` is the default generator in Prisma ORM 6 and is still available in Prisma ORM 7. When using this generator, you do not want to provide an output directory for the generated client.
+
+```prisma filename="prisma/schema.prisma"
+generator client {
+  provider = "prisma-client-js"
 }
 ```
 
 This is because the generated client needs to be patched by OpenNext to work with Cloudflare Workers. If you provide an output directory, OpenNext will not be able to patch the client and it will not work.
 
+With this generator, replace the `../generated/prisma/client` import with `@prisma/client` in the examples below. On Prisma ORM versions before 6.16, you also need to add `previewFeatures = ["driverAdapters"]` to the generator.
+
 ### `next.config.ts`
 
-Because prisma has some specific exports for cloudflare workers, you need to add the following to your `next.config.ts` file:
+Since `@opennextjs/cloudflare` 1.20.15, you do not need to change your `next.config.ts` file to use Prisma because the adapter uses the [`workerd` build](/cloudflare/howtos/workerd) of the packages that Next.js does not bundle.
+
+If you use an older version of the adapter with the `prisma-client-js` generator, you need to add the following to your `next.config.ts` file:
 
 ```ts filename="next.config.ts"
 const nextConfig: NextConfig = {
@@ -141,12 +164,12 @@ Instead of that :
 
 ```ts filename="lib/db.ts"
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "../generated/prisma/client";
 import { PrismaD1 } from "@prisma/adapter-d1";
 
 const { env } = getCloudflareContext();
 const adapter = new PrismaD1(env.MY_D1);
-export const db = new PrismaClient();
+export const db = new PrismaClient({ adapter });
 ```
 
 You should do this instead:
@@ -156,7 +179,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 // You can use cache from react to cache the client during the same request
 // this is not mandatory and only has an effect for server components
 import { cache } from "react";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "../generated/prisma/client";
 import { PrismaD1 } from "@prisma/adapter-d1";
 
 export const getDb = cache(() => {
@@ -178,11 +201,11 @@ You can then use the `getDb` function to get a new client for each request. This
 
 #### PostgreSQL
 
-You can also use Prisma with PostgreSQL. The setup is similar to the D1 setup above, but you need to use the `PrismaPostgres` adapter instead of the `PrismaD1` adapter.
+You can also use Prisma with PostgreSQL. The setup is similar to the D1 setup above, but you need to use the `PrismaPg` adapter from `@prisma/adapter-pg` instead of the `PrismaD1` adapter.
 
 ```ts filename="lib/db.ts"
 import { cache } from "react";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "../generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 export const getDb = cache(() => {
@@ -204,7 +227,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 // You can use cache from react to cache the client during the same request
 // this is not mandatory and only has an effect for server components
 import { cache } from "react";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "../generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 export const getDb = cache(() => {
