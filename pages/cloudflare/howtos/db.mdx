@@ -118,26 +118,25 @@ generator client {
 }
 ```
 
-Run `npx prisma generate` before building your app, then import `PrismaClient` from the output directory as shown in the examples below.
+Run `npx prisma generate` before building your app, then import `PrismaClient` from the `client` entrypoint in the output directory as shown in the examples below. The import path is relative to the file that imports it, so adjust it to your project layout (or use the `@/` path alias).
 
 If you leave out `runtime`, the app still builds but every query fails in the Worker with `CompileError: WebAssembly.Module(): Wasm code generation disallowed by embedder`.
 
-The generated client imports a WebAssembly module. This works with Turbopack, which is the default bundler since Next.js 16. A webpack build (`next build --webpack`) fails on `query_compiler_fast_bg.wasm?module` with a `Module parse failed` error. If you build with webpack, use the `prisma-client-js` generator described below.
+The generated client imports a WebAssembly module. This works with Turbopack, which is the default bundler since Next.js 16. On Next.js 15, `next build` uses webpack unless you opt into Turbopack. A webpack build (`next build --webpack`) fails on `query_compiler_fast_bg.wasm?module` with a `Module parse failed` error. If you build with webpack, use the `prisma-client-js` generator described below.
 
 #### `prisma-client-js` generator
 
 `prisma-client-js` is the default generator in Prisma ORM 6 and is still available in Prisma ORM 7. When using this generator, you do not want to provide an output directory for the generated client.
 
-```prisma filename="schema.prisma"
+```prisma filename="prisma/schema.prisma"
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["driverAdapters"]
+  provider = "prisma-client-js"
 }
 ```
 
 This is because the generated client needs to be patched by OpenNext to work with Cloudflare Workers. If you provide an output directory, OpenNext will not be able to patch the client and it will not work.
 
-With this generator, replace the `../generated/prisma/client` import with `@prisma/client` in the examples below. Prisma ORM 6.16 and later print a deprecation warning for the `driverAdapters` preview feature, which you can then remove.
+With this generator, replace the `../generated/prisma/client` import with `@prisma/client` in the examples below. On Prisma ORM versions before 6.16, you also need to add `previewFeatures = ["driverAdapters"]` to the generator.
 
 ### `next.config.ts`
 
