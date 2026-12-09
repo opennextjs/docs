@@ -133,6 +133,10 @@ const config = {
   // By default it uses `npm run build`
   buildCommand: "echo 'skipping build'",
 
+  // Set it to `false` to not cache the Pages Router pages whose `getStaticProps` returns `notFound: true`
+  // By default it is `true`, as with `next start`
+  cachePagesNotFound: false,
+
   dangerous: {
     // This will disable the tag cache
     // You can use it safely on page router, on app router it will break revalidateTag and revalidatePath
