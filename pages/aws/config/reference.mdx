@@ -299,9 +299,9 @@ It is especially useful if you use some custom overrides only in node
 
 Available since `@opennextjs/aws` 4.3.0
 
-Caches the Pages Router pages whose `getStaticProps` returns `notFound: true`, as `next start` does. Repeat requests are served the cached 404 instead of running `getStaticProps` again, and the 404 is revalidated like any other ISR page.
+Caches the Pages Router pages whose `getStaticProps` returns `notFound: true`, as `next start` does. Repeat requests are served the cached 404 instead of running `getStaticProps` again. When `revalidate` is returned, the 404 is revalidated like any other ISR page.
 
-Each path that is not found (e.g. `/blog/[slug]` requested with an unknown slug) is stored in the incremental cache. Set it to `false` if random paths could fill your cache: these paths are then rendered on every request.
+Each path that is not found (e.g. `/blog/[slug]` requested with an unknown slug) is stored in the incremental cache. Set it to `false` if random paths could fill your cache: these paths are then rendered on every request. Cached 404s written before the option was disabled are ignored.
 
 Return `revalidate` along with `notFound: true` so that a path created later stops being a 404. Without it, the cached 404 is kept until the next deployment, or until you call `res.revalidate()` for the path:
 
