@@ -4,9 +4,7 @@ import { Callout } from "nextra/components";
 
 ### "Your Worker exceeded the size limit of 3 MiB"
 
-The Cloudflare Account you are deploying to is on the Workers Free plan, which [limits the size of each Worker to 3 MiB](https://developers.cloudflare.com/workers/platform/limits/#worker-size). When you subscribe to the Workers Paid plan, each Worker can be up to 10 MiB.
-
-When deploying your Worker, `wrangler` will show both the original and compressed sizes. Only the latter (gzipped size) matters for these limits.
+Earlier versions of the Workers platform limited each Worker on the Workers Free plan to 3 MiB (10 MiB on the Workers Paid plan), measured after compression. Cloudflare now [limits each Worker to 64 MiB uncompressed on both plans](https://developers.cloudflare.com/workers/platform/limits/#worker-size), with no compressed size limit. If you still see this error, check the limits page linked above for the current values.
 
 ### "Your Worker exceeded the size limit of 10 MiB"
 
