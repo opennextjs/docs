@@ -1,14 +1,10 @@
-import { Callout } from "nextra/components";
-
 ## Troubleshooting
 
-### "Your Worker exceeded the size limit of 3 MiB"
+### "Your Worker exceeded the uncompressed size limit of 64 MiB"
 
-Earlier versions of the Workers platform limited each Worker on the Workers Free plan to 3 MiB (10 MiB on the Workers Paid plan), measured after compression. Cloudflare now [limits each Worker to 64 MiB uncompressed on both plans](https://developers.cloudflare.com/workers/platform/limits/#worker-size), with no compressed size limit. If you still see this error, check the limits page linked above for the current values.
+Cloudflare [limits the size of each Worker to 64 MiB](https://developers.cloudflare.com/workers/platform/limits/#worker-size) on both the Workers Free and Workers Paid plans. When deploying your Worker, `wrangler` shows both the uncompressed (`Total Upload`) and compressed (`gzip`) sizes. Only the uncompressed size counts towards this limit.
 
-### "Your Worker exceeded the size limit of 10 MiB"
-
-If your Worker is larger than 10 MiB compressed — there might be unnecessary code ending up in your production bundle. You can visualize and understand this by running:
+If your Worker exceeds this limit, there might be unnecessary code ending up in your production bundle. You can visualize and understand this by running:
 
 1. `npx @opennextjs/cloudflare build` within your project's root directory
 2. `cd .open-next/server-functions/default` to open the directory that contains the bundled code
