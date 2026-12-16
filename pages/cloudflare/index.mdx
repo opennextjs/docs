@@ -68,10 +68,10 @@ You can view the code for `@opennextjs/cloudflare` [here](https://github.com/ope
 
 ### Note on Worker Size Limits
 
-The size limit of a Cloudflare Worker is 3 MiB on the Workers Free plan, and 10 MiB on the Workers Paid plan. After building your Worker, `wrangler` will show both the original and compressed sizes:
+The size limit of a Cloudflare Worker is 64 MiB on both the Workers Free and Workers Paid plans. After building your Worker, `wrangler` will show both the original and compressed sizes:
 
 ```plain
 Total Upload: 13833.20 KiB / gzip: 2295.89 KiB
 ```
 
-Only the latter (compressed size) matters for [the Worker size limit](https://developers.cloudflare.com/workers/platform/limits/#worker-size).
+Only the former (uncompressed size) matters for [the Worker size limit](https://developers.cloudflare.com/workers/platform/limits/#worker-size). There is no limit on the compressed size. Larger bundles can still slow down [the startup of your Worker](https://developers.cloudflare.com/workers/platform/limits/#worker-startup-time). See [Troubleshooting](/cloudflare/troubleshooting) to find out what makes your bundle large.
