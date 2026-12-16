@@ -10,6 +10,10 @@ If your Worker exceeds this limit, there might be unnecessary code ending up in 
 2. `cd .open-next/server-functions/default` to open the directory that contains the bundled code
 3. Take the file named `handler.mjs.meta.json` and use the [ESBuild Bundle Analyzer](https://esbuild.github.io/analyze/) to visualize your application's code, and understand the largest parts of your production bundle
 
+Some common underlying factors could be:
+- [Metadata Icons](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/app-icons)
+- Assets located outside of the public directory
+
 ### My app fails to build when I import a specific NPM package
 
 First, make sure that the `nodejs_compat` compatibility flag is enabled, and your compatibility date is set to on or after "2024-09-23", in your [wrangler configuration file](https://developers.cloudflare.com/workers/wrangler/configuration/).
